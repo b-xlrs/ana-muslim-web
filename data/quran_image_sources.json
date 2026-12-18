@@ -1,0 +1,9 @@
+{
+  "edition": "604-page Mushaf pages, PNG (page 1..604)",
+  "sources": [
+    "https://raw.githubusercontent.com/Miftah-Fentaw/Quran_webp/cca352724b9f29e326e077ce142172ddd9006368/png/{page}.png",
+    "https://raw.githubusercontent.com/hasantarla/mishkat-quran-pages/v1/png/{page}.png"
+  ],
+  "attribution": "Miftah Fentaw / Miftah-Fentaw/Quran-Images (MIT); fallback mirror: hasantarla/mishkat-quran-pages release v1; upstream page artwork attributed by that project to GovarJabbar/Quran-PNG and quran.com-images.",
+  "notice": "MIT license is included in data/licenses. Verify upstream artwork provenance and all third-party service terms before commercial distribution."
+}
