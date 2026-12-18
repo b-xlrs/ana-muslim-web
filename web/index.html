@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أنا مسلم SYR – القرآن ومواقيت الصلاة</title>
+<meta name="description" content="القرآن الكريم بالصوت، مواقيت الصلاة، الأذان والتسبيح في تطبيق واحد.">
+<meta name="theme-color" content="#082824">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<header id="appbar">
+  <a class="ab-brand" href="#/" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="M7 14.5C7 10.6 9.3 8.6 12 6.2c2.7 2.4 5 4.4 5 8.3"/><path d="M12 2.6v3.4M5.5 14.5h13V21h-13zM10.3 21v-2.8a1.7 1.7 0 0 1 3.4 0V21M3.3 21V10.5M20.7 21V10.5"/><path d="M2.4 10.5 3.3 8.6l.9 1.9M19.8 10.5l.9-1.9.9 1.9"/></svg><span>أنا مسلم SYR</span></a>
+  <div class="ab-actions">
+    <button id="ab-loc" class="ab-chip" type="button" aria-label="تغيير الموقع"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span id="ab-loc-name"></span></button>
+    <button id="ab-bell" class="ab-btn" type="button" aria-label="الإشعارات والأذان"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i class="dot" hidden></i></button>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+
+<div id="player" hidden>
+  <div class="pl-top">
+    <div class="pl-badge" aria-hidden="true"><span id="pl-badge"></span></div>
+    <div class="pl-info"><strong id="pl-title"></strong><span id="pl-sub"></span></div>
+    <button id="pl-bm" class="pl-ghost" type="button" aria-label="حفظ الآية"></button>
+    <button id="pl-copy" class="pl-ghost" type="button" aria-label="نسخ الآية"></button>
+    <button id="pl-info" class="pl-ghost" type="button" aria-label="شرح الآية">ⓘ</button>
+    <button id="pl-close" class="pl-ghost" type="button" aria-label="إغلاق"></button>
+  </div>
+  <div class="pl-ctl">
+    <button id="pl-prevs" type="button" aria-label="السورة السابقة"></button>
+    <button id="pl-prev" type="button" aria-label="الآية السابقة"></button>
+    <button id="pl-play" class="main" type="button" aria-label="تشغيل"></button>
+    <button id="pl-next" type="button" aria-label="الآية التالية"></button>
+    <button id="pl-nexts" type="button" aria-label="السورة التالية"></button>
+  </div>
+</div>
+
+<nav id="tabs" aria-label="التنقل الرئيسي">
+  <a href="#/quran" data-tab="quran"><svg viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg><span>المصحف</span></a>
+  <a href="#/adhkar" data-tab="reciters"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.4"/><path d="M9 2.5v1.6M9 13.9v1.6M2.5 9h1.6M13.9 9h1.6M4.4 4.4l1.1 1.1M12.5 12.5l1.1 1.1M13.6 4.4l-1.1 1.1M5.5 12.5l-1.1 1.1"/><path d="M20 14.5A5.5 5.5 0 1 1 13.5 8a4.3 4.3 0 0 0 6.5 6.5z"/></svg><span>الأذكار</span></a>
+  <a href="#/" data-tab="today" class="home-tab" aria-label="الرئيسية"><span class="home-ic"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21v-7a7 7 0 0 1 14 0v7"/><path d="M12 3.5v3"/><path d="M10.2 4.6a2 2 0 1 0 3.6 0"/><path d="M9 21v-4a3 3 0 0 1 6 0v4"/></svg></span><span>الرئيسية</span></a>
+  <a href="#/calendar" data-tab="calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>التقويم</span></a>
+  <a href="#/profile" data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.9-3.6 3.9-5.6 7.5-5.6s6.6 2 7.5 5.6"/></svg><span>ملفي</span></a>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/lib/adhan.umd.min.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
