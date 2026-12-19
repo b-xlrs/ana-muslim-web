@@ -484,6 +484,13 @@ async function cacheMediaFile(url, onProgress) {
   try { return await job; } finally { mediaBusy.delete(url); }
 }
 async function downloadMediaFile(url, onProgress) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (await downloadMediaOnce(url, onProgress)) return true;
+    await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+  }
+  return false;
+}
+async function downloadMediaOnce(url, onProgress) {
   try {
     try {
       const res = await fetch(url);
@@ -491,6 +498,7 @@ async function downloadMediaFile(url, onProgress) {
       const total = +res.headers.get('content-length') || 0;
       if (!res.body || !total) {
         const blob = await res.blob();
+        if (!blob.size) throw new Error('empty');
         await (await mediaCache()).put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
       } else {
         const reader = res.body.getReader();
@@ -502,6 +510,7 @@ async function downloadMediaFile(url, onProgress) {
           if (onProgress) onProgress(Math.min(100, Math.round(got / total * 100)));
         }
         const blob = new Blob(chunks, { type: 'audio/mpeg' });
+        if (!blob.size || (total && blob.size < total * 0.98)) throw new Error('incomplete');
         await (await mediaCache()).put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
       }
       if (onProgress) onProgress(100);
@@ -2590,7 +2599,13 @@ async function runDownloadAll(root) {
       paintDlAll(root);
     }
   };
-  await Promise.all([worker(), worker(), worker(), worker()]);
+  await Promise.all([worker(), worker()]);
+  if (!DL_ALL.cancelled && DL_ALL.fail) { /* جولة ثانية للفاشل فقط */
+    const retry = items.filter(it => !it.cached());
+    DL_ALL.fail = 0; let j = 0;
+    const rw = async () => { while (!DL_ALL.cancelled && j < retry.length) { const it = retry[j++]; try { if (await it.run()) DL_ALL.done++; else DL_ALL.fail++; } catch { DL_ALL.fail++; } paintDlAll(root); } };
+    await Promise.all([rw(), rw()]);
+  }
   DL_ALL.running = false;
   paintDlAll(root);
   toast(DL_ALL.cancelled ? 'أُوقف تحميل الموارد، ويمكنك الاستكمال لاحقًا' :

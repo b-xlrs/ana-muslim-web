@@ -1398,13 +1398,12 @@ body.fp-open #toast { z-index: 70; bottom: 24px; }
 /* mushaf page number pill */
 .mushaf-stage { position: relative; }
 .mushaf-page-num {
-  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-  min-width: 38px; padding: 2px 12px; border-radius: 99px; text-align: center;
-  background: color-mix(in srgb, var(--bg) 82%, transparent); color: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  font-size: 15px; font-weight: 700; line-height: 1.7; pointer-events: none; z-index: 3;
-  backdrop-filter: blur(4px);
+  display: block; width: fit-content; margin: 8px auto 2px;
+  min-width: 38px; padding: 2px 14px; border-radius: 99px; text-align: center;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  font-size: 14px; font-weight: 700; line-height: 1.7; pointer-events: none;
 }
 .mushaf-scroll-item { position: relative; margin: 0 auto 6px; width: min(100%, 760px); }
 .mushaf-scroll-item .mushaf-scroll-page { margin: 0; width: 100%; }
-.mushaf-scroll-item .mushaf-page-num { bottom: 12px; }
+.mushaf-scroll-item .mushaf-page-num { margin-bottom: 10px; }
