@@ -1,5 +1,24 @@
 'use strict';
 
+/* Amiri Quran ships as base64 text (.woff2.b64, text-only repo sync), so
+   the @font-face URLs in fonts.css 404; load it from the decoded data. */
+(() => {
+  const load = async (file, range) => {
+    try {
+      const r = await fetch('../fonts/' + file + '.b64');
+      if (!r.ok) return;
+      const b64 = (await r.text()).replace(/\s+/g, '');
+      if (!b64) return;
+      const face = new FontFace('Amiri Quran',
+        `url(data:font/woff2;base64,${b64}) format('woff2')`,
+        { weight: '400', display: 'swap', unicodeRange: range });
+      document.fonts.add(await face.load());
+    } catch { /* system font fallback stays */ }
+  };
+  load('amiri-quran-arabic-400-normal.woff2', 'U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC');
+  load('amiri-quran-latin-400-normal.woff2', 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212');
+})();
+
 /* =====================================================================
    أنا مسلم SYR – Quran & Adhan PWA
    No build step. Needs: js/lib/adhan.umd.min.js (global `adhan`)
@@ -2756,18 +2775,34 @@ function startHeroRotation(heroEl) {
     $('#hero-cap-phase', heroEl).textContent = HERO_PHASE_AR[document.documentElement.dataset.phase] || '';
   };
   updateHeroCap = showCap;
-  const probe = url => new Promise(res => {
-    const im = new Image();
-    const to = setTimeout(() => { im.onload = im.onerror = null; res(false); }, 7000);
-    im.onload = () => { clearTimeout(to); res(true); };
-    im.onerror = () => { clearTimeout(to); res(false); };
-    im.referrerPolicy = 'no-referrer';
-    im.src = url;
-  });
+  /* Landmark photos ship as base64 text (.jpg.b64) because the repo sync
+     is text-only; fetch and decode to a data URI the CSS can paint. */
+  const heroCache = new Map();
+  const resolveHero = url => {
+    if (!heroCache.has(url)) heroCache.set(url, (async () => {
+      try {
+        const r = await fetch(url + '.b64');
+        if (!r.ok) return null;
+        const b64 = (await r.text()).replace(/\s+/g, '');
+        if (!b64) return null;
+        const data = 'data:image/jpeg;base64,' + b64;
+        const ok = await new Promise(res => {
+          const im = new Image();
+          const to = setTimeout(() => { im.onload = im.onerror = null; res(false); }, 7000);
+          im.onload = () => { clearTimeout(to); res(true); };
+          im.onerror = () => { clearTimeout(to); res(false); };
+          im.src = data;
+        });
+        return ok ? data : null;
+      } catch { return null; }
+    })());
+    return heroCache.get(url);
+  };
+  const probe = async url => !!(await resolveHero(url));
   async function show(i) {
     const lm = HERO_LANDMARKS[i];
-    if (!await probe(lm.url) || !heroEl.isConnected) return false;
-    const abs = new URL(lm.url, document.baseURI).href;
+    const abs = await resolveHero(lm.url);
+    if (!abs || !heroEl.isConnected) return false;
     const next = layers[1 - active];
     setPhoto(next, abs);
     layers[active].classList.remove('on');
@@ -2796,7 +2831,7 @@ function startHeroRotation(heroEl) {
   const startIdx = saved ? HERO_LANDMARKS.findIndex(l => l.url === saved) : -1;
   if (startIdx >= 0) {
     const lm = HERO_LANDMARKS[startIdx];
-    setPhoto(layers[0], new URL(lm.url, document.baseURI).href);
+    resolveHero(lm.url).then(data => { if (data && !stopped) setPhoto(layers[0], data); });
     layers[0].classList.add('on');
     idx = startIdx; HERO_OK = lm.url;
     heroEl.classList.add('has-photo');
